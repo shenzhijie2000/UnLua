@@ -97,7 +97,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FBoolProperty(PropertyCollector, NAME_None, RF_Transient, 0, (EPropertyFlags)0, 0xFF, 1, true);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FBoolPropertyParams
             {
                 nullptr,
@@ -123,6 +123,26 @@ namespace UnLua
 #endif
             };
             const auto Property = new FBoolProperty(PropertyCollector, Params);
+#else
+            // UE 5.8: FBoolPropertyParams layout changed - use fields: NameUTF8, RepNotifyFuncUTF8, PropertyFlags, Flags, SetterFunc, GetterFunc, ArrayDim, ElementSize, SizeOfOuter, SetBitFunc, METADATA
+            constexpr UECodeGen_Private::FBoolPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_None,
+                UECodeGen_Private::EPropertyGenFlags::Bool | UECodeGen_Private::EPropertyGenFlags::NativeBool,
+                nullptr,
+                nullptr,
+                1,
+                sizeof(bool),
+                sizeof(FPropertyCollector),
+                nullptr,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FBoolProperty(PropertyCollector, Params);
 #endif
             BoolProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -135,7 +155,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FByteProperty(PropertyCollector, NAME_None, RF_Transient, 0, (EPropertyFlags)0, 0xFF, 1, true);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FBytePropertyParams
             {
                 nullptr,
@@ -160,6 +180,26 @@ namespace UnLua
 #endif
             };
             const auto Property = new FByteProperty(PropertyCollector, Params);
+#else
+            // UE 5.8: FBytePropertyParams = FPropertyParamsBaseWithOffset + EnumFunc + METADATA
+            // Fields: NameUTF8, RepNotifyFuncUTF8, PropertyFlags, Flags, SetterFunc, GetterFunc, ArrayDim, Offset, EnumFunc, METADATA
+            constexpr UECodeGen_Private::FBytePropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_None,
+                UECodeGen_Private::EPropertyGenFlags::Byte,
+                nullptr,
+                nullptr,
+                1,
+                0,
+                nullptr,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FByteProperty(PropertyCollector, Params);
 #endif
             ByteProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -172,7 +212,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FIntProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FIntPropertyParams
             {
                 nullptr,
@@ -196,6 +236,24 @@ namespace UnLua
 #endif
             };
             const auto Property = new FIntProperty(PropertyCollector, Params);
+#else
+            // UE 5.8: FIntPropertyParams = FGenericPropertyParams = FPropertyParamsBaseWithOffset + METADATA
+            constexpr UECodeGen_Private::FIntPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Int,
+                nullptr,
+                nullptr,
+                1,
+                0,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FIntProperty(PropertyCollector, Params);
 #endif
             IntProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -208,7 +266,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FFloatProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FFloatPropertyParams
             {
                 nullptr,
@@ -232,6 +290,23 @@ namespace UnLua
 #endif
             };
             const auto Property = new FFloatProperty(PropertyCollector, Params);
+#else
+            constexpr UECodeGen_Private::FFloatPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Float,
+                nullptr,
+                nullptr,
+                1,
+                0,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FFloatProperty(PropertyCollector, Params);
 #endif
             FloatProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -244,7 +319,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FStrProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FStrPropertyParams
             {
                 nullptr,
@@ -268,6 +343,23 @@ namespace UnLua
 #endif
             };
             const auto Property = new FStrProperty(PropertyCollector, Params);
+#else
+            constexpr UECodeGen_Private::FStrPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Str,
+                nullptr,
+                nullptr,
+                1,
+                0,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FStrProperty(PropertyCollector, Params);
 #endif
             StringProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -280,7 +372,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FNameProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FNamePropertyParams
             {
                 nullptr,
@@ -304,6 +396,23 @@ namespace UnLua
 #endif
             };
             const auto Property = new FNameProperty(PropertyCollector, Params);
+#else
+            constexpr UECodeGen_Private::FNamePropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Name,
+                nullptr,
+                nullptr,
+                1,
+                0,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FNameProperty(PropertyCollector, Params);
 #endif
             NameProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -316,7 +425,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             const auto Property = new FTextProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FTextPropertyParams
             {
                 nullptr,
@@ -344,6 +453,23 @@ namespace UnLua
 #else
             const auto Property = new FTextProperty(PropertyCollector, Params);
 #endif
+#else
+            constexpr UECodeGen_Private::FTextPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Text,
+                nullptr,
+                nullptr,
+                1,
+                0,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto Property = new FTextProperty(PropertyCollector, Params);
 #endif
             TextProperty = TSharedPtr<ITypeInterface>(FPropertyDesc::Create(Property));
         }
@@ -360,7 +486,7 @@ namespace UnLua
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             Property = new FObjectProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash, Class);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             constexpr auto Params = UECodeGen_Private::FObjectPropertyParams
             {
                 nullptr,
@@ -387,13 +513,34 @@ namespace UnLua
             const auto ObjectProperty = new FObjectProperty(PropertyCollector, Params);
             ObjectProperty->PropertyClass = Class;
             Property = ObjectProperty;
+#else
+            // UE 5.8: FObjectPropertyParams = FPropertyParamsBaseWithOffset + ClassFunc + METADATA
+            constexpr UECodeGen_Private::FObjectPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Object,
+                nullptr,
+                nullptr,
+                1,
+                0,
+                nullptr,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto ObjectProperty = new FObjectProperty(PropertyCollector, Params);
+            ObjectProperty->PropertyClass = Class;
+            Property = ObjectProperty;
 #endif
         }
         else if (const auto ScriptStruct = Cast<UScriptStruct>(Field))
         {
 #if UE_VERSION_OLDER_THAN(5, 1, 0)
             Property = new FStructProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash, ScriptStruct);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             const auto Params = UECodeGen_Private::FStructPropertyParams
             {
                 nullptr,
@@ -423,13 +570,36 @@ namespace UnLua
             StructProperty->Struct = ScriptStruct;
             StructProperty->SetElementSize(ScriptStruct->PropertiesSize);
             Property = StructProperty;
+#else
+            const UECodeGen_Private::FStructPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                ScriptStruct->GetCppStructOps()
+                    ? ScriptStruct->GetCppStructOps()->GetComputedPropertyFlags() | CPF_HasGetValueTypeHash
+                    : CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Struct,
+                nullptr,
+                nullptr,
+                1,
+                0,
+                nullptr,
+#if WITH_METADATA
+                0,
+                nullptr
+#endif
+            };
+            const auto StructProperty = new FStructProperty(PropertyCollector, Params);
+            StructProperty->Struct = ScriptStruct;
+            StructProperty->SetElementSize(ScriptStruct->PropertiesSize);
+            Property = StructProperty;
 #endif
         }
         else if (const auto Enum = Cast<UEnum>(Field))
 		{
 #if UE_VERSION_OLDER_THAN(5, 5, 0)
             const auto EnumProperty = new FEnumProperty(PropertyCollector, NAME_None, RF_Transient, 0, CPF_HasGetValueTypeHash, Enum);
-#else
+#elif UE_VERSION_OLDER_THAN(5, 8, 0)
             const auto Params = UECodeGen_Private::FEnumPropertyParams{
 			    nullptr,
 		        nullptr,
@@ -453,8 +623,28 @@ namespace UnLua
 #endif
             };
             const auto EnumProperty = new FEnumProperty(PropertyCollector, Params);
+#else
+            const UECodeGen_Private::FEnumPropertyParams Params =
+            {
+                nullptr,
+                nullptr,
+                CPF_HasGetValueTypeHash,
+                UECodeGen_Private::EPropertyGenFlags::Enum,
+                nullptr,
+                nullptr,
+                1,
+                0,
+                nullptr,
+#if WITH_METADATA
+                0,
+                nullptr
 #endif
+            };
+            const auto EnumProperty = new FEnumProperty(PropertyCollector, Params);
+#endif
+PRAGMA_DISABLE_DEPRECATION_WARNINGS
             const auto UnderlyingProperty = new FByteProperty(EnumProperty, TEXT("UnderlyingType"), RF_Transient);
+PRAGMA_ENABLE_DEPRECATION_WARNINGS
             Property = EnumProperty;
             Property->AddCppProperty(UnderlyingProperty);
             Property->SetElementSize(UnderlyingProperty->GetElementSize());

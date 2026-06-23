@@ -51,7 +51,11 @@ public:
 
         FUnLuaEditorCommands::Register();
 
+#if ENGINE_MINOR_VERSION >= 8
+        FCoreDelegates::GetOnPostEngineInit().AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
+#else
         FCoreDelegates::OnPostEngineInit.AddRaw(this, &FUnLuaEditorModule::OnPostEngineInit);
+#endif
 
         MainMenuToolbar = MakeShareable(new FMainMenuToolbar);
         BlueprintToolbar = MakeShareable(new FBlueprintToolbar);
@@ -72,7 +76,11 @@ public:
     virtual void ShutdownModule() override
     {
         FUnLuaEditorCommands::Unregister();
+#if ENGINE_MINOR_VERSION >= 8
+        FCoreDelegates::GetOnPostEngineInit().RemoveAll(this);
+#else
         FCoreDelegates::OnPostEngineInit.RemoveAll(this);
+#endif
         UnregisterSettings();
 
 #if ENGINE_MAJOR_VERSION > 4
@@ -164,7 +172,11 @@ private:
                 return true;
             SuspendedPackages.Add(Package, Class);
             return false;
+#if ENGINE_MINOR_VERSION >= 8
+        }, EGetObjectsFlags::None);
+#else
         }, false);
+#endif
 
         for (const auto Pair : SuspendedPackages)
             ULuaFunction::SuspendOverrides(Pair.Value);

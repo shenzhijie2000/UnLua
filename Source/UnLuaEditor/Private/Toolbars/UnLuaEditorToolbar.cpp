@@ -169,7 +169,17 @@ void FUnLuaEditorToolbar::BindToLua_Executed() const
     if (bIsAltDown)
     {
         const auto Package = Blueprint->GetTypedOuter(UPackage::StaticClass());
-        LuaModuleName = Package->GetName().RightChop(6).Replace(TEXT("/"), TEXT("."));
+
+        FString PackageName = Package->GetName();
+        if (PackageName.StartsWith(TEXT("/Game/")))
+        {
+            PackageName = PackageName.RightChop(6);
+        }
+        else
+        {
+            PackageName = PackageName.RightChop(1);
+        }
+        LuaModuleName = PackageName.Replace(TEXT("/"), TEXT("."));
     }
     else
     {

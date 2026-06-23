@@ -22,7 +22,9 @@ ULuaOverridesClass* ULuaOverridesClass::Create(UClass* Class)
     auto ClassName = MakeUniqueObjectName(GetTransientPackage(), Class, FName(*ClassNameString));
     auto Ret = NewObject<ULuaOverridesClass>(GetTransientPackage(), ClassName, RF_Public | RF_Transient);
     Ret->ClassFlags |= CLASS_NewerVersionExists; // bypass FBlueprintActionDatabase::RefreshClassActions
-    Ret->ClassDefaultObject = StaticClass()->GetDefaultObject();
+PRAGMA_DISABLE_DEPRECATION_WARNINGS
+    Ret->ClassDefaultObject = GetMutableDefault<UClass>();
+PRAGMA_ENABLE_DEPRECATION_WARNINGS
     Ret->SetSuperStruct(StaticClass());
     Ret->Bind();
     Ret->Owner = Class;
@@ -68,12 +70,26 @@ void ULuaOverridesClass::AddToOwner()
         return;
 
 #if UE_VERSION_NEWER_THAN(5, 2, 1)
-    auto ChildrenPtr = Class->Children.Get();
+    // Newer UE: Class->Children is TObjectPtr<UField> (or similar).
+    UField* Prev = nullptr;
+    UField* Cur = Class->Children.Get();
+    while (Cur)
+    {
+        if (Cur == this)
+        {
+            // already present
+            return;
+        }
+        Prev = Cur;
+        Cur = Cur->Next;
+    }
 
-    auto Field = &ChildrenPtr;
+    if (Prev)
+        Prev->Next = this;
+    else
+        Class->Children = this;
 #else
-    auto Field = &(Class->Children);
-#endif
+    auto Field = &Class->Children;
     while (*Field)
     {
         if (*Field == this)
@@ -86,6 +102,7 @@ void ULuaOverridesClass::AddToOwner()
 
     if (Field)
         *Field = this;
+#endif
 
     if (Class->IsRooted() || GUObjectArray.IsDisregardForGC(Class))
         AddToRoot();
@@ -98,12 +115,24 @@ void ULuaOverridesClass::RemoveFromOwner()
         return;
 
 #if UE_VERSION_NEWER_THAN(5, 2, 1)
-    auto ChildrenPtr = Class->Children.Get();
-
-    auto Field = &ChildrenPtr;
+    // Newer UE: Class->Children is TObjectPtr<UField> (or similar).
+    UField* Prev = nullptr;
+    UField* Cur = Class->Children.Get();
+    while (Cur)
+    {
+        if (Cur == this)
+        {
+            if (Prev)
+                Prev->Next = Cur->Next;
+            else
+                Class->Children = Cur->Next;
+            break;
+        }
+        Prev = Cur;
+        Cur = Cur->Next;
+    }
 #else
     auto Field = &Class->Children;
-#endif
     while (*Field)
     {
         if (*Field == this)
@@ -113,6 +142,7 @@ void ULuaOverridesClass::RemoveFromOwner()
         }
         Field = &(*Field)->Next;
     }
+#endif
 
     if (!Class->IsRooted() && !GUObjectArray.IsDisregardForGC(Class))
         RemoveFromRoot();
