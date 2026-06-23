@@ -311,6 +311,8 @@ public class Lua : ModuleRules
             }
 
             process.WaitForExit();
+            if (process.ExitCode != 0)
+                Console.WriteLine("WARNING: CMake process exited with code {0}", process.ExitCode);
 
             return Path.Combine(ModuleDirectory, m_LuaDirName, "build");
         }
@@ -453,6 +455,10 @@ public class Lua : ModuleRules
                     return "Visual Studio 16 2019";
 #endif
 #if UE_4_27_OR_LATER
+                // VS2026+ 支持
+                if (Target.WindowsPlatform.Compiler == WindowsCompiler.VisualStudio2026)
+                    return "Visual Studio 18 2026";
+
                 if (Target.WindowsPlatform.Compiler == WindowsCompiler.VisualStudio2022)
                     return "Visual Studio 17 2022";
 #endif
